@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test order tracking check</title>
+<meta name="claude:search" content="A tool for marketing teams that checks whether a web shop's test order was recorded correctly by GA4 and the Meta Pixel, without a developer. You drag a Check tracking button to the bookmarks bar, place a test order, click the button on the thank-you page and get a list of what is fine and what is wrong, such as a missing order ID, a value sent as text or no Purchase event. Includes a demo on an example order. Laid out like a clean data sheet with a blue title strip.">
+<meta name="description" content="Check in one click whether GA4 and the Meta Pixel recorded a test order correctly. No developer or code needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b0f,#e8ebf5);--mute:light-dark(#5a5f6e,#9aa1b5);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcf0,#252d48);--blue:#1240e0;--blue2:light-dark(#1240e0,#5b7fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+a{color:var(--blue2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--blue);color:#fff;padding:22px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:0;opacity:.9;font-size:15px}
+header a{color:#fff}
+.lead{padding:28px 0 24px}
+.lead h2{font-size:clamp(26px,3.6vw,44px);max-width:22ch}
+.lead p{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px;align-items:stretch}
+.panel{background:var(--zone);padding:22px}
+.panel h3{font-size:20px;margin-bottom:8px}
+.panel p{margin:0 0 12px;color:var(--mute)}
+.bm{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:#fff;text-decoration:none;font:600 18px "Space Grotesk",Inter,sans-serif;padding:14px 22px;border:2px dashed rgba(255,255,255,.6);outline:4px solid var(--blue);cursor:grab;margin:10px 4px 14px}
+.bm:active{cursor:grabbing}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps li:before{content:counter(s);font:600 20px "Space Grotesk",Inter,sans-serif;background:var(--blue);color:#fff;width:2em;height:2em;display:grid;place-items:center}
+.steps b{display:block}
+.steps span{color:var(--mute);font-size:15px}
+section{padding:28px 0;border-top:1px solid var(--line);margin-top:28px}
+section h3{font-size:22px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:72ch}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,textarea:focus-visible,.bm:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px;align-items:start}
+.fake{border:1px solid var(--line);background:var(--bg)}
+.fake .bar{background:var(--zone);padding:8px 12px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.fake .body{padding:28px 22px;min-height:200px}
+.fake .body h4{font:600 22px "Space Grotesk",Inter,sans-serif;margin:0 0 6px}
+.fake .body p{margin:0;color:var(--mute)}
+#demo-out:empty{display:none}
+textarea{width:100%;min-height:140px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;margin-bottom:10px}
+code{background:var(--zone);padding:1px 6px;font-size:.92em}
+.notes{columns:2 320px;column-gap:32px;color:var(--mute);font-size:15px}
+.notes p{margin:0 0 12px;break-inside:avoid}
+.notes b{color:var(--ink)}
+footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.tag{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Test order tracking check</h1>
+  <p>A small tool by <a href="https://www.linkedin.com/in/sabina-sirco/">Sabina Sirćo</a></p>
+</div></header>
+
+<main class="wrap">
+  <div class="lead">
+    <h2>Did GA4 and Meta record your test order correctly? Check it in one click.</h2>
+    <p>If the purchase is not recorded, or is recorded with the wrong value, Google Ads and Meta learn from wrong data and reports show the wrong sales. This check is made for marketing teams: no developer, no code and no browser console.</p>
+  </div>
+
+  <div class="setup">
+    <div class="panel">
+      <h3>Set up once</h3>
+      <p>Drag this button to your browser's bookmarks bar. If you do not see the bar, press Ctrl+Shift+B (Cmd+Shift+B on a Mac).</p>
+      <a class="bm" id="bm" href="#" title="Drag me to the bookmarks bar">✓ Check tracking</a>
+      <p class="tag">Clicking it here does nothing. It works on your shop's thank-you page.</p>
+    </div>
+    <div class="panel">
+      <h3>Every time you test</h3>
+      <ol class="steps">
+        <li><div><b>Place a test order in the shop</b><span>Use a cheap product or the shop's test payment. Accept cookies, as a real customer would.</span></div></li>
+        <li><div><b>Wait on the thank-you page for 3 seconds</b><span>Do not refresh the page. A refresh can send the purchase twice.</span></div></li>
+        <li><div><b>Click "Check tracking" in your bookmarks</b><span>A box opens on the page with what is fine and what needs fixing. "Copy report" copies it for the team or the developer.</span></div></li>
+        <li><div><b>Cancel the test order in the shop</b><span>So it does not count as a real sale.</span></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <section>
+    <h3>Try it on an example order</h3>
+    <p class="sub">This runs the same check on a made-up thank-you page, so you can see what the result looks like before using it on a real shop.</p>
+    <div class="demo">
+      <div class="fake">
+        <div class="bar">shop.example.com/checkout/thank-you?order=KO-10458</div>
+        <div class="body">
+          <h4>Thank you for your order!</h4>
+          <p>Order KO-10458 · Hiking boots Trail 2, Wool socks × 2 · Total 89.90 EUR</p>
+          <div class="btns" style="margin-top:20px"><button id="demo">Click "Check tracking"</button></div>
+        </div>
+      </div>
+      <div id="demo-out"></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>If the button does not work on your shop</h3>
+    <p class="sub">A few websites block bookmark buttons for security reasons. Then use this way, which takes one extra minute: on the thank-you page press F12, open the Console tab, type <code>copy(dataLayer)</code> and press Enter. Nothing appears, but the data is copied. Paste it here. This checks GA4 only. For Meta, click the Meta Pixel Helper extension and check that "Purchase" shows a value and currency.</p>
+    <textarea id="paste" spellcheck="false" aria-label="Pasted dataLayer" placeholder="Paste here"></textarea>
+    <div class="btns"><button id="check">Check pasted data</button><span class="tag" id="pmsg"></span></div>
+    <div id="paste-out" style="margin-top:16px"></div>
+  </section>
+
+  <section>
+    <h3>What it checks</h3>
+    <div class="notes">
+      <p><b>The purchase was sent.</b> It looks at what the page actually sent to GA4 and to the Meta Pixel, not only at what the code says.</p>
+      <p><b>Sent only once.</b> If the purchase was sent two or more times, one order can be counted as several sales.</p>
+      <p><b>Order ID.</b> GA4 needs the order number as transaction_id. Meta needs an event ID to avoid double counting with the Conversions API.</p>
+      <p><b>Value and currency.</b> The value must be a number, such as 89.90, and the currency a code such as EUR or BAM. Text like "89,90 €" may be recorded as zero.</p>
+      <p><b>Same value in both.</b> GA4 and Meta should receive the same order value, or the platforms cannot be compared.</p>
+      <p><b>Products.</b> GA4 needs the list of items, and Meta the product IDs, for product reports and catalogue ads.</p>
+      <p><b>What it cannot see.</b> Server-side tracking, such as the Conversions API, does not show in the browser. Check it in Meta Events Manager under Test events. GA4 Realtime shows the purchase within a few minutes.</p>
+      <p><b>Privacy.</b> The check runs only in your browser. Nothing is sent or stored anywhere.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  The example order and shop are made up. Built with plain HTML and JavaScript and published on GitHub Pages.
+</div></footer>
+
+<!-- The check itself. It is turned into the bookmark button, and the demo runs the same code. -->
+<script type="text/plain" id="check-src">
+var R = [], add = function (s, t) { R.push([s, t]); };
+var ISO = /^[A-Z]{3}$/;
+var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+var dl = w.dataLayer || [], ga = null, gaFrom = '';
+for (var i = dl.length - 1; i >= 0; i--) {
+  var e = dl[i]; if (!e) continue;
+  if (e.event === 'purchase' && e.ecommerce) { ga = e.ecommerce; gaFrom = 'dataLayer'; break; }
+  if (e[0] === 'event' && e[1] === 'purchase') { ga = e[2] || {}; gaFrom = 'gtag'; break; }
+}
+var net = !!w.performance, urls = [];
+try { urls = w.performance.getEntriesByType('resource').map(function (x) { return x.name; }); } catch (_) {}
+var qp = function (u) { var o = {}; try { new URL(u).searchParams.forEach(function (v, k) { o[k] = v; }); } catch (_) {} return o; };
+var gaHits = urls.filter(function (u) { return /\/g\/collect/.test(u); }).map(qp).filter(function (p) { return p.en === 'purchase'; });
+var fbAll = urls.filter(function (u) { return /facebook\.com\/tr/.test(u); }).map(qp);
+var fbHits = fbAll.filter(function (p) { return p.ev === 'Purchase'; });
+
+var gv = null, gc = null, gt = null;
+if (ga) {
+  gv = ga.value; gc = ga.currency; gt = ga.transaction_id;
+  add('ok', 'GA4: purchase event found on the page (' + gaFrom + ')');
+  if (gt === undefined || gt === '') add('bad', 'GA4: no transaction_id (order number). Duplicate orders cannot be removed.'); else add('ok', 'GA4: order number ' + gt);
+  if (gv === undefined) add('bad', 'GA4: no value. Revenue will not be recorded.');
+  else if (!isNum(gv)) add('bad', 'GA4: value is sent as text ("' + gv + '"). It should be a number like 89.90.');
+  else add('ok', 'GA4: value ' + gv);
+  if (!gc) add('bad', 'GA4: no currency.'); else if (!ISO.test(gc)) add('bad', 'GA4: currency "' + gc + '" should be a code like EUR or BAM.'); else add('ok', 'GA4: currency ' + gc);
+  var it = ga.items;
+  if (!it || !it.length) add('warn', 'GA4: no products (items). Product reports will be empty.');
+  else {
+    var bad = it.filter(function (x) { return !isNum(x.price) || (x.quantity !== undefined && !isNum(x.quantity)); }).length;
+    if (bad) add('bad', 'GA4: ' + bad + ' of ' + it.length + ' products have price or quantity as text.');
+    else {
+      var sum = it.reduce(function (s, x) { return s + x.price * (x.quantity || 1); }, 0);
+      add('ok', 'GA4: ' + it.length + (it.length > 1 ? ' products' : ' product') + ' sent');
+      if (isNum(gv) && Math.abs(sum - gv) > 0.01) add('warn', 'GA4: value ' + gv + ' is not the sum of the products (' + sum.toFixed(2) + '). Check whether shipping or tax is included.');
+    }
+  }
+}
+if (gaHits.length) {
+  var h = gaHits[0];
+  add('ok', 'GA4: purchase was sent to Google Analytics' + (h.tid ? ' (' + h.tid + ')' : ''));
+  if (gaHits.length > 1) add('bad', 'GA4: purchase was sent ' + gaHits.length + ' times. One order may be counted as ' + gaHits.length + '.');
+  if (!ga) { gv = h['epn.value'] !== undefined ? +h['epn.value'] : h['ep.value']; gc = h.cu; gt = h['ep.transaction_id']; add(gt ? 'ok' : 'bad', gt ? 'GA4: order number ' + gt : 'GA4: no order number was sent.'); add(gc ? 'ok' : 'bad', gc ? 'GA4: currency ' + gc : 'GA4: no currency was sent.'); add(h['epn.value'] !== undefined ? 'ok' : 'bad', h['epn.value'] !== undefined ? 'GA4: value ' + h['epn.value'] : 'GA4: value was missing or sent as text.'); }
+} else if (ga && !net) add('warn', 'GA4: from pasted data it cannot be seen whether the purchase reached Google Analytics. Check GA4 Realtime.');
+else if (ga) add('bad', 'GA4: the purchase is on the page, but nothing was sent to Google Analytics. Check the GA4 tag in Tag Manager and cookie consent.');
+if (!ga && !gaHits.length) add('bad', 'GA4: no purchase event found on this page.');
+
+if (fbHits.length) {
+  var f = fbHits[0], mv = f['cd[value]'], mc = f['cd[currency]'];
+  add('ok', 'Meta: Purchase was sent to the Pixel' + (f.id ? ' (' + f.id + ')' : ''));
+  if (fbHits.length > 1 && new Set(fbHits.map(function (p) { return p.eid; })).size > 1) add('bad', 'Meta: Purchase was sent ' + fbHits.length + ' times with different event IDs. One order may be counted twice.');
+  if (mv === undefined || mv === '') add('bad', 'Meta: no value. Meta cannot report ROAS.');
+  else if (!/^-?\d+(\.\d+)?$/.test(mv)) add('bad', 'Meta: value "' + mv + '" is not a plain number.');
+  else add('ok', 'Meta: value ' + mv);
+  if (!mc) add('bad', 'Meta: no currency.'); else if (!ISO.test(mc)) add('bad', 'Meta: currency "' + mc + '" should be a code like EUR.'); else add('ok', 'Meta: currency ' + mc);
+  if (!f['cd[content_ids]'] && !f['cd[contents]']) add('warn', 'Meta: no product IDs (content_ids). Needed for catalogue ads.');
+  if (!f.eid) add('warn', 'Meta: no event ID. If the Conversions API is also used, Meta may count the order twice.'); else add('ok', 'Meta: event ID ' + f.eid);
+  if (isNum(+gv) && mv !== undefined && isFinite(+mv) && Math.abs(+gv - +mv) > 0.01) add('warn', 'GA4 and Meta got different values (' + gv + ' and ' + mv + ').');
+} else if (fbAll.length || w.fbq) {
+  var seen = fbAll.map(function (p) { return p.ev; }).filter(Boolean);
+  add('bad', 'Meta: the Pixel is on the page, but no Purchase was sent' + (seen.length ? ' (only: ' + Array.from(new Set(seen)).join(', ') + ')' : '') + '.');
+} else if (!net) add('warn', 'Meta: not checked from pasted data. Use the Meta Pixel Helper.');
+else add('warn', 'Meta: no Meta Pixel found on this page.');
+
+var nb = R.filter(function (r) { return r[0] === 'bad'; }).length, nw = R.filter(function (r) { return r[0] === 'warn'; }).length;
+var title = nb ? nb + ' problem' + (nb > 1 ? 's' : '') + ' to fix' : nw ? 'Recorded, with ' + nw + ' thing' + (nw > 1 ? 's' : '') + ' to check' : 'Test order recorded correctly';
+var report = 'Test order tracking check\n' + (w.location ? w.location.href : '') + '\n' + new Date().toLocaleString() + '\n\n' + title + '\n' + R.map(function (r) { return ({ok: 'OK      ', warn: 'CHECK   ', bad: 'PROBLEM '})[r[0]] + r[1]; }).join('\n');
+var old = target ? target.querySelector('#__toc') : d.getElementById('__toc'); if (old) old.remove();
+var box = d.createElement('div'); box.id = '__toc';
+box.setAttribute('style', (target ? 'position:relative;' : 'position:fixed;top:16px;right:16px;z-index:2147483647;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);') + 'width:min(440px,calc(100vw - 32px));background:#fff;color:#111;font:14px/1.45 system-ui,sans-serif;border-top:6px solid ' + (nb ? '#b4231a' : nw ? '#9a5b00' : '#0a7a5a') + ';padding:16px 18px;text-align:left');
+var col = {ok: '#0a7a5a', warn: '#9a5b00', bad: '#b4231a'}, lab = {ok: 'OK', warn: 'Check', bad: 'Problem'};
+var hd = d.createElement('div'); hd.setAttribute('style', 'font-weight:700;font-size:18px;margin-bottom:8px'); hd.textContent = title; box.appendChild(hd);
+R.forEach(function (r) {
+  var row = d.createElement('div'); row.setAttribute('style', 'display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #eee');
+  var t = d.createElement('span'); t.setAttribute('style', 'flex:none;width:62px;text-align:center;font-size:12px;font-weight:700;color:#fff;background:' + col[r[0]] + ';padding:1px 0;height:fit-content'); t.textContent = lab[r[0]];
+  var m = d.createElement('span'); m.textContent = r[1]; row.appendChild(t); row.appendChild(m); box.appendChild(row);
+});
+var bs = d.createElement('div'); bs.setAttribute('style', 'display:flex;gap:8px;margin-top:12px');
+var mk = function (txt, fn) { var b = d.createElement('button'); b.textContent = txt; b.setAttribute('style', 'font:600 14px system-ui,sans-serif;padding:8px 14px;border:0;background:#1240e0;color:#fff;cursor:pointer'); b.onclick = fn; bs.appendChild(b); return b; };
+var cb = mk('Copy report', function () { var ok = function () { cb.textContent = 'Copied'; }; try { navigator.clipboard.writeText(report).then(ok, function () { prompt('Copy the report:', report); }); } catch (_) { prompt('Copy the report:', report); } });
+if (!target) mk('Close', function () { box.remove(); });
+box.appendChild(bs);
+(target || d.body).appendChild(box);
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const src = $('check-src').textContent;
+const runCheck = new Function('w', 'd', 'target', src);
+
+// the bookmark: same code, wrapped to run on the page where it is clicked
+$('bm').href = 'javascript:' + encodeURIComponent('(function(w,d,target){' + src + '})(window,document,null)');
+$('bm').addEventListener('click', e => { e.preventDefault(); $('bm').textContent = '✓ Check tracking (drag me)'; });
+
+// made-up thank-you page: GA4 is fine except the value, Meta has no event ID
+const demoWin = {
+  location: {href: 'https://shop.example.com/checkout/thank-you?order=KO-10458'},
+  fbq: function () {},
+  dataLayer: [
+    {event: 'gtm.js'},
+    {ecommerce: null},
+    {event: 'purchase', ecommerce: {transaction_id: 'KO-10458', value: '89,90', currency: 'EUR', items: [
+      {item_id: 'BOOT-12', item_name: 'Hiking boots Trail 2', price: 74.90, quantity: 1},
+      {item_id: 'SOCK-03', item_name: 'Wool socks', price: 7.50, quantity: 2}]}}
+  ],
+  performance: {getEntriesByType: () => [
+    'https://region1.google-analytics.com/g/collect?v=2&tid=G-EXAMPLE1&en=page_view',
+    'https://region1.google-analytics.com/g/collect?v=2&tid=G-EXAMPLE1&en=purchase&cu=EUR&ep.transaction_id=KO-10458&ep.value=89%2C90',
+    'https://www.facebook.com/tr/?id=000000000000000&ev=PageView',
+    'https://www.facebook.com/tr/?id=000000000000000&ev=Purchase&cd%5Bvalue%5D=89.90&cd%5Bcurrency%5D=EUR&cd%5Bcontent_ids%5D=%5B%22BOOT-12%22%2C%22SOCK-03%22%5D'
+  ].map(name => ({name}))}
+};
+$('demo').addEventListener('click', () => { $('demo-out').innerHTML = ''; runCheck(demoWin, document, $('demo-out')); });
+
+$('check').addEventListener('click', () => {
+  $('paste-out').innerHTML = ''; $('pmsg').textContent = '';
+  let data;
+  try { data = JSON.parse($('paste').value); } catch { $('pmsg').textContent = 'This is not the copied dataLayer. Type copy(dataLayer) in the Console and paste again.'; return; }
+  if (!Array.isArray(data)) data = [data];
+  runCheck({dataLayer: data, location: {href: 'Pasted dataLayer'}}, document, $('paste-out'));
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
